@@ -9,17 +9,25 @@ from models import Categoria, Produto
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Página inicial — lista categorias e produtos
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_db)):
     categorias = db.query(Categoria).all()
     produtos = db.query(Produto).all()
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "categorias": categorias,
-        "produtos": produtos
-    })
+    
+    # Use argumentos nomeados: request, name e context
+    return templates.TemplateResponse(
+        request=request, 
+        name="index.html", 
+        context={
+            "categorias": categorias,
+            "produtos": produtos
+        }
+    )
 
 
 # Criar categoria

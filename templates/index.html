@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loja</title>
+
+  <!-- Fontes -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <!-- CSS correto -->
+  <link rel="stylesheet" href="{{ url_for('static', path='a.css') }}">
+</head>
+<body>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo-icon">🛍️</div>
+    <h1>Loja <span>Admin</span></h1>
+  </header>
+
+  <!-- FORMS -->
+  <div class="grid">
+
+    <!-- Form Categoria -->
+    <div class="card">
+      <div class="card-label">Novo registro</div>
+      <h2>Cadastrar Categoria</h2>
+      <form method="post" action="/categorias">
+        <div class="field">
+          <label>Nome *</label>
+          <input type="text" name="nome" placeholder="ex: Eletrônicos" required />
+        </div>
+        <div class="field">
+          <label>Descrição</label>
+          <input type="text" name="descricao" placeholder="opcional" />
+        </div>
+        <button class="btn" type="submit">＋ Salvar categoria</button>
+      </form>
+    </div>
+
+    <!-- Form Produto -->
+    <div class="card">
+      <div class="card-label">Novo registro</div>
+      <h2>Cadastrar Produto</h2>
+      <form method="post" action="/produtos">
+        <div class="field">
+          <label>Nome *</label>
+          <input type="text" name="nome" placeholder="ex: Celular" required />
+        </div>
+        <div class="field">
+          <label>Preço *</label>
+          <input type="number" name="preco" step="0.01" min="0" placeholder="0.00" required />
+        </div>
+        <div class="field">
+          <label>Estoque *</label>
+          <input type="number" name="estoque" min="0" placeholder="0" required />
+        </div>
+        <div class="field">
+          <label>Categoria *</label>
+          <select name="categoria_id" required>
+            <option value="" disabled selected>Selecione...</option>
+            {% for c in categorias %}
+              <option value="{{ c.id }}">{{ c.nome }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn" type="submit">＋ Salvar produto</button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- LISTA CATEGORIAS -->
+  <div class="list-section">
+    <div class="section-title">Categorias cadastradas</div>
+    {% if categorias %}
+      <div class="list-grid">
+        {% for c in categorias %}
+          <div class="list-item">
+            <div class="item-name">{{ c.nome }}</div>
+            {% if c.descricao %}
+              <div class="item-desc">{{ c.descricao }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">Nenhuma categoria cadastrada ainda.</div>
+    {% endif %}
+  </div>
+
+  <!-- LISTA PRODUTOS -->
+  <div class="list-section">
+    <div class="section-title">Produtos cadastrados</div>
+    {% if produtos %}
+      <div class="list-grid">
+        {% for p in produtos %}
+          <div class="list-item">
+            <div class="item-name">{{ p.nome }}</div>
+            <div class="item-meta">
+              <span class="badge badge-price">R$ {{ "%.2f"|format(p.preco) }}</span>
+              <span class="badge badge-stock">{{ p.estoque }} em estoque</span>
+
+              <!-- AQUI ESTAVA O ERRO -->
+              <span class="badge badge-cat">
+                {{ p.categoria.nome if p.categoria else "Sem categoria" }}
+              </span>
+
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">Nenhum produto cadastrado ainda.</div>
+    {% endif %}
+  </div>
+
+</div>
+
+</body>
+</html>
