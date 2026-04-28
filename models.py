@@ -10,8 +10,7 @@ class Categoria(Base):
     nome = Column(String, nullable=False)
     descricao = Column(String)
 
-    produtos = relationship("Produto", back_populates="categoria")
-
+    produtos = relationship("Produto", back_populates="categoria", cascade="all, delete-orphan")
 
 class Produto(Base):
     __tablename__ = "produtos"
