@@ -1,122 +1,125 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Loja</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Loja Admin</title>
 
-  <!-- Fontes -->
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <!-- CSS correto -->
-  <link rel="stylesheet" href="{{ url_for('static', path='a.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='a.css') }}">
 </head>
 <body>
 
 <div class="wrapper">
-
-  <header>
-    <div class="logo-icon">🛍️</div>
-    <h1>Loja <span>Admin</span></h1>
-  </header>
-
-  <!-- FORMS -->
-  <div class="grid">
-
-    <!-- Form Categoria -->
-    <div class="card">
-      <div class="card-label">Novo registro</div>
-      <h2>Cadastrar Categoria</h2>
-      <form method="post" action="/categorias">
-        <div class="field">
-          <label>Nome *</label>
-          <input type="text" name="nome" placeholder="ex: Eletrônicos" required />
+    <header>
+        <h1>🛍️ Loja<span>Admin</span></h1>
+        <div class="stats-summary">
+            <span>{{ categorias|length }} Categorias</span>
+            <span>•</span>
+            <span>{{ produtos|length }} Produtos</span>
         </div>
-        <div class="field">
-          <label>Descrição</label>
-          <input type="text" name="descricao" placeholder="opcional" />
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <span class="card-label">Novo registro</span>
+            <h2>Cadastrar Categoria</h2>
+            <form method="post" action="/categorias">
+                <div class="field">
+                    <label>Nome *</label>
+                    <input type="text" name="nome" placeholder="ex: Eletrônicos" required />
+                </div>
+                <div class="field">
+                    <label>Descrição</label>
+                    <input type="text" name="descricao" placeholder="Opcional" />
+                </div>
+                <button class="btn" type="submit"><i class="fa-solid fa-plus"></i> Salvar categoria</button>
+            </form>
         </div>
-        <button class="btn" type="submit">＋ Salvar categoria</button>
-      </form>
+
+        <div class="card">
+            <span class="card-label">Novo registro</span>
+            <h2>Cadastrar Produto</h2>
+            <form method="post" action="/produtos">
+                <div class="field">
+                    <label>Nome *</label>
+                    <input type="text" name="nome" placeholder="ex: Smartphone" required />
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="field">
+                        <label>Preço *</label>
+                        <input type="number" name="preco" step="0.01" min="0" placeholder="0.00" required />
+                    </div>
+                    <div class="field">
+                        <label>Estoque *</label>
+                        <input type="number" name="estoque" min="0" placeholder="0" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Categoria *</label>
+                    <select name="categoria_id" required>
+                        <option value="" disabled selected>Selecione...</option>
+                        {% for c in categorias %}
+                        <option value="{{ c.id }}">{{ c.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="btn" type="submit"><i class="fa-solid fa-box-archive"></i> Salvar produto</button>
+            </form>
+        </div>
     </div>
 
-    <!-- Form Produto -->
-    <div class="card">
-      <div class="card-label">Novo registro</div>
-      <h2>Cadastrar Produto</h2>
-      <form method="post" action="/produtos">
-        <div class="field">
-          <label>Nome *</label>
-          <input type="text" name="nome" placeholder="ex: Celular" required />
+    <div class="list-section">
+        <div class="section-header">
+            <div class="section-title">Categorias cadastradas</div>
         </div>
-        <div class="field">
-          <label>Preço *</label>
-          <input type="number" name="preco" step="0.01" min="0" placeholder="0.00" required />
-        </div>
-        <div class="field">
-          <label>Estoque *</label>
-          <input type="number" name="estoque" min="0" placeholder="0" required />
-        </div>
-        <div class="field">
-          <label>Categoria *</label>
-          <select name="categoria_id" required>
-            <option value="" disabled selected>Selecione...</option>
+        {% if categorias %}
+        <div class="list-grid">
             {% for c in categorias %}
-              <option value="{{ c.id }}">{{ c.nome }}</option>
+            <div class="list-item">
+                <div class="item-header">
+                    <div class="item-name">{{ c.nome }}</div>
+                    <form action="/categorias/{{ c.id }}/delete" method="post" onsubmit="return confirm('Excluir categoria?')">
+                        <button type="submit" class="btn-delete"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                </div>
+                {% if c.descricao %}<div class="item-desc">{{ c.descricao }}</div>{% endif %}
+            </div>
             {% endfor %}
-          </select>
         </div>
-        <button class="btn" type="submit">＋ Salvar produto</button>
-      </form>
+        {% else %}
+        <div class="empty-state">Nenhuma categoria encontrada.</div>
+        {% endif %}
     </div>
 
-  </div>
-
-  <!-- LISTA CATEGORIAS -->
-  <div class="list-section">
-    <div class="section-title">Categorias cadastradas</div>
-    {% if categorias %}
-      <div class="list-grid">
-        {% for c in categorias %}
-          <div class="list-item">
-            <div class="item-name">{{ c.nome }}</div>
-            {% if c.descricao %}
-              <div class="item-desc">{{ c.descricao }}</div>
-            {% endif %}
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty">Nenhuma categoria cadastrada ainda.</div>
-    {% endif %}
-  </div>
-
-  <!-- LISTA PRODUTOS -->
-  <div class="list-section">
-    <div class="section-title">Produtos cadastrados</div>
-    {% if produtos %}
-      <div class="list-grid">
-        {% for p in produtos %}
-          <div class="list-item">
-            <div class="item-name">{{ p.nome }}</div>
-            <div class="item-meta">
-              <span class="badge badge-price">R$ {{ "%.2f"|format(p.preco) }}</span>
-              <span class="badge badge-stock">{{ p.estoque }} em estoque</span>
-
-              <!-- AQUI ESTAVA O ERRO -->
-              <span class="badge badge-cat">
-                {{ p.categoria.nome if p.categoria else "Sem categoria" }}
-              </span>
-
+    <div class="list-section">
+        <div class="section-header">
+            <div class="section-title">Produtos cadastrados</div>
+        </div>
+        {% if produtos %}
+        <div class="list-grid">
+            {% for p in produtos %}
+            <div class="list-item">
+                <div class="item-header">
+                    <div class="item-name">{{ p.nome }}</div>
+                    <form action="/produtos/{{ p.id }}/delete" method="post" onsubmit="return confirm('Excluir produto?')">
+                        <button type="submit" class="btn-delete"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                </div>
+                <div class="badge-group">
+                    <span class="badge badge-price">R$ {{ "%.2f"|format(p.preco) }}</span>
+                    <span class="badge badge-stock">{{ p.estoque }} em estoque</span>
+                    <span class="badge badge-cat">{{ p.categoria.nome if p.categoria else "Sem categoria" }}</span>
+                </div>
             </div>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty">Nenhum produto cadastrado ainda.</div>
-    {% endif %}
-  </div>
-
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Nenhum produto em estoque.</div>
+        {% endif %}
+    </div>
 </div>
 
 </body>

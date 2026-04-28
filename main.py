@@ -61,3 +61,21 @@ def criar_produto(
     db.add(novo)
     db.commit()
     return RedirectResponse("/", status_code=303)
+
+@app.post("/produtos/{produto_id}/delete")
+def excluir_produto(produto_id: int, db: Session = Depends(get_db)):
+    print(f"Tentando excluir o produto com ID: {produto_id}") # Verifique se isso aparece no terminal
+    
+    # 1. Busca o produto
+    produto = db.query(Produto).filter(Produto.id == produto_id).first()
+    
+    # 2. Se encontrou, deleta
+    if produto:
+        db.delete(produto)
+        db.commit()
+        print("Produto excluído com sucesso!")
+    else:
+        print(f"Produto {produto_id} não encontrado no banco.")
+        
+    # 3. Redireciona de volta para a home
+    return RedirectResponse(url="/", status_code=303)
